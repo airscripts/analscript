@@ -34,7 +34,8 @@ jobs:
         working-directory: docs
 
     steps:
-      - uses: actions/checkout@v7
+      - name: Checking Out The Repository
+        uses: actions/checkout@v7
 
       - name: Setting Up Node
         uses: actions/setup-node@v7
@@ -44,7 +45,7 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
 
-      - name: Install Dependencies
+      - name: Installing Dependencies
         run: npm ci
 
       - name: Building The Documentation
@@ -97,7 +98,7 @@ jobs:
           name: docs
           path: dist
 
-      # Pushes to main go live; any other branch gets its own preview address.
+      # Deploys from main go live; any other branch gets its own preview address.
       - name: Publishing To Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
 
