@@ -1,0 +1,33 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+
+    schedule:
+      interval: weekly
+
+    # One pull request for the whole tooling set keeps the review to a single run.
+    groups:
+      tooling:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /docs
+
+    schedule:
+      interval: weekly
+
+    groups:
+      docs:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+
+    schedule:
+      interval: weekly
+
+    groups:
+      actions:
+        patterns: ["*"]
