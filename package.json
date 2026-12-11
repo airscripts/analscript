@@ -18,7 +18,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "coverage": "c8 node --test"
+    "coverage": "node --test --experimental-test-coverage",
+    "lint": "eslint ."
   },
   "bin": {
     "analscript": "cli.js"
@@ -43,10 +44,9 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "c8": "^9.1.0",
-    "eslint": "^8.46.0",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-plugin-import": "^2.28.0",
-    "prettier": "^3.0.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
   }
 }
