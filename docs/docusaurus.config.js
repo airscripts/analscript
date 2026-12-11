@@ -102,6 +102,9 @@ const config = {
       prism: {
         theme: themes.github,
         darkTheme: themes.dracula,
+
+        // Bash is not in the default language set, and the guides use it.
+        additionalLanguages: ['bash'],
       },
     }),
 };
