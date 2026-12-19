@@ -1,0 +1,34 @@
+# Minor and patch updates arrive as one weekly pull request per group, so a single run reviews
+# them; a major update gets its own pull request and cannot hold the others back.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+
+    schedule:
+      interval: weekly
+
+    groups:
+      tooling:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /docs
+
+    schedule:
+      interval: weekly
+
+    groups:
+      docs:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+
+    schedule:
+      interval: weekly
+
+    groups:
+      actions:
+        update-types: [minor, patch]

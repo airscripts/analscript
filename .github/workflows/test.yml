@@ -30,7 +30,13 @@ jobs:
 
         with:
           node-version: 24
+          cache: npm
 
-      # The tests use only Node's built-in runner, so nothing is installed.
+      - name: Installing Dependencies
+        run: npm ci
+
+      - name: Linting The Code
+        run: npm run lint
+
       - name: Running The Tests
         run: npm test
