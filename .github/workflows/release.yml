@@ -47,37 +47,6 @@ jobs:
             exit 1
           fi
 
-  npm:
-    needs: check
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    # Trusted publishing: npm checks this workflow's identity, so no long-lived token is stored.
-    permissions:
-      contents: read
-      id-token: write
-
-    steps:
-      - name: Checking Out The Repository
-        uses: actions/checkout@v7
-
-        with:
-          persist-credentials: false
-
-      - name: Setting Up Node
-        uses: actions/setup-node@v7
-
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-
-      # Trusted publishing needs npm 11.5.1 or later.
-      - name: Updating npm
-        run: npm install --global npm@11
-
-      - name: Publishing To npm
-        run: npm publish --access public
-
   image:
     # The check runs on tags only; a pull request still builds the image.
     if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.check.result == 'success') }}
@@ -122,3 +91,35 @@ jobs:
         run: |
           docker push "$IMAGE:$GITHUB_REF_NAME"
           docker push "$IMAGE:latest"
+
+  npm:
+    # The image goes first: an npm version can never be published twice, an image tag can be pushed again.
+    needs: image
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # The OIDC token lets npm record where the package was built.
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checking Out The Repository
+        uses: actions/checkout@v7
+
+        with:
+          persist-credentials: false
+
+      - name: Setting Up Node
+        uses: actions/setup-node@v7
+
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Publishing To npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+        run: npm publish --access public --provenance
