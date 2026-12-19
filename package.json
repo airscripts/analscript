@@ -1,6 +1,6 @@
 {
   "type": "module",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "analscript",
   "author": "Airscript",
   "main": "analscript.js",
@@ -24,6 +24,11 @@
   "bin": {
     "analscript": "cli.js"
   },
+  "files": [
+    "analscript.js",
+    "cli.js",
+    "lib"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/airscripts/analscript.git"

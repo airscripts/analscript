@@ -1,0 +1,124 @@
+name: release
+
+on:
+  push:
+    tags: ["**"]
+
+  # A pull request that touches what ships builds the image without pushing, so a tag never finds a broken build.
+  pull_request:
+    branches: [main]
+
+    paths:
+      - "Dockerfile"
+      - "entrypoint.sh"
+      - "analscript.js"
+      - "cli.js"
+      - "lib/**"
+      - "package.json"
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checking Out The Repository
+        uses: actions/checkout@v7
+
+        with:
+          persist-credentials: false
+
+      # A tag that disagrees with package.json would publish one version to npm and another to Docker Hub.
+      - name: Matching The Tag To The Package
+        run: |
+          version=$(node -p "require('./package.json').version")
+
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "The tag $GITHUB_REF_NAME does not match package.json $version." >&2
+            exit 1
+          fi
+
+  npm:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Trusted publishing: npm checks this workflow's identity, so no long-lived token is stored.
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checking Out The Repository
+        uses: actions/checkout@v7
+
+        with:
+          persist-credentials: false
+
+      - name: Setting Up Node
+        uses: actions/setup-node@v7
+
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Updating npm
+        run: npm install --global npm@11
+
+      - name: Publishing To npm
+        run: npm publish --access public
+
+  image:
+    # The check runs on tags only; a pull request still builds the image.
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.check.result == 'success') }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      IMAGE: airscript/analscript
+
+    steps:
+      - name: Checking Out The Repository
+        uses: actions/checkout@v7
+
+        with:
+          persist-credentials: false
+
+      # The token goes through stdin, so it never appears in the process list or the log.
+      - name: Logging In To Docker Hub
+        if: github.event_name == 'push'
+
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+
+      - name: Building The Image
+        env:
+          TAG: ${{ github.event_name == 'push' && github.ref_name || 'check' }}
+
+        run: docker build --tag "$IMAGE:$TAG" --tag "$IMAGE:latest" .
+
+      - name: Trying The Image
+        run: |
+          output=$(docker run --rm "$IMAGE:latest" sh -c 'analscript stringify "$(analscript anallify hello)"')
+          test "$output" = hello
+
+      - name: Pushing The Image
+        if: github.event_name == 'push'
+
+        run: |
+          docker push "$IMAGE:$GITHUB_REF_NAME"
+          docker push "$IMAGE:latest"
