@@ -3,6 +3,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) with some edits,
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).  
 
+# 1.3.0
+
+## What's Changed
+* build: ship only the interpreter in the npm package
+* build: build the Docker image from source on Node 24
+* ci: publish to npm and Docker Hub from GitHub Actions on every release
+* ci: run the tests on GitHub Actions and deploy the docs to Cloudflare Pages
+* chore: migrate vitest to node:test
+* chore: update every dependency and move the docs to Docusaurus 3
+
+**Full Changelog**: https://github.com/airscripts/analscript/compare/1.2.0...1.3.0
+
 # 1.2.0
 
 ## What's Changed
