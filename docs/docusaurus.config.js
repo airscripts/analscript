@@ -10,6 +10,9 @@ const config = {
   favicon: 'img/favicon.ico',
   url: 'https://analscript.airscript.it',
   baseUrl: '/',
+
+  // Cloudflare Pages serves /page from page.html; folder output would redirect to /page/.
+  trailingSlash: false,
   organizationName: 'airscripts',
   projectName: 'analscript',
   onBrokenLinks: 'throw',

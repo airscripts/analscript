@@ -1,0 +1,36 @@
+name: test
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checking Out The Repository
+        uses: actions/checkout@v7
+
+      - name: Setting Up Node
+        uses: actions/setup-node@v7
+
+        with:
+          node-version: 24
+
+      # The tests use only Node's built-in runner, so nothing is installed.
+      - name: Running The Tests
+        run: npm test
